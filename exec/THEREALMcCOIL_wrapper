@@ -116,6 +116,28 @@ opts <- list(
     )
   ),
   make_option(
+    "--relatedness",
+    type = "character",
+    default = "none",
+    help = paste0(
+      "none, population or sample. How related a sample's strains may be. ",
+      "`none` treats strains as unrelated; `population` estimates one relatedness ",
+      "for all samples; `sample` one per sample. ",
+      "Used only in the proportional model. ",
+      "Default: %default"
+    )
+  ),
+  make_option(
+    "--min_strain_weight",
+    type = "double",
+    default = 0,
+    help = paste0(
+      "Smallest strain proportion the model may fit (0 for no limit). ",
+      "Used only in the proportional model. ",
+      "Default: %default"
+    )
+  ),
+  make_option(
     "--seed",
     type = "integer",
     default = 321,
@@ -203,6 +225,8 @@ invisible(
     e1 = arg$e1,
     e2 = arg$e2,
     err_method = arg$err_method,
+    relatedness = arg$relatedness,
+    min_strain_weight = arg$min_strain_weight,
     seed = arg$seed,
     n_chains = arg$n_chains,
     threads = arg$threads,

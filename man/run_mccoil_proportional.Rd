@@ -12,6 +12,8 @@ run_mccoil_proportional(
   burnin = 1000,
   M0 = 1,
   err = 1e-04,
+  relatedness = "none",
+  min_strain_weight = 0,
   path = getwd(),
   output = "output.txt"
 )
@@ -32,6 +34,12 @@ missing locus.}
 
 \item{err}{Per-read error rate.}
 
+\item{relatedness}{Within-host relatedness of strains: \code{"none"},
+\code{"population"} or \code{"sample"}. See \emph{Details}.}
+
+\item{min_strain_weight}{Smallest allowed strain proportion; \code{0} for no
+limit.}
+
 \item{path}{Directory for MCMC output files.}
 
 \item{output}{Base filename for the MCMC trace.}
@@ -50,5 +58,13 @@ each strain carries one allele per locus. Read noise (\code{rho}) and the outlie
 weight (\code{pout}) are estimated. A minor allele below the detection limit,
 taken as the smallest minor-allele fraction and read count seen in the data,
 is treated as censored.
+
+With \code{relatedness = "none"} each strain's allele is an independent draw
+from the population frequency, so strains that share alleles look
+improbable and related strains are under-counted. \code{"population"} and
+\code{"sample"} make a host's strains exchangeable (a beta-binomial allele
+pattern prior) with \code{r}, the probability two of its strains are identical
+by descent at a locus, estimated once for the population or once per sample
+under a shared Beta prior. \code{r} is capped at 0.75.
 }
 \keyword{internal}

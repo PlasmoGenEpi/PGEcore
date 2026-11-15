@@ -191,6 +191,14 @@ run_mccoil_categorical <- function(data,
 #' taken as the smallest minor-allele fraction and read count seen in the data,
 #' is treated as censored.
 #'
+#' With `relatedness = "none"` each strain's allele is an independent draw
+#' from the population frequency, so strains that share alleles look
+#' improbable and related strains are under-counted. `"population"` and
+#' `"sample"` make a host's strains exchangeable (a beta-binomial allele
+#' pattern prior) with `r`, the probability two of its strains are identical
+#' by descent at a locus, estimated once for the population or once per sample
+#' under a shared Beta prior. `r` is capped at 0.75.
+#'
 #' @param dataA1 Allele-1 read counts (samples x sites); negative marks a
 #'   missing locus.
 #' @param dataA2 Allele-2 read counts (samples x sites).
@@ -199,6 +207,10 @@ run_mccoil_categorical <- function(data,
 #' @param burnin Burn-in iterations discarded when summarizing.
 #' @param M0 Starting COI for every sample.
 #' @param err Per-read error rate.
+#' @param relatedness Within-host relatedness of strains: `"none"`,
+#'   `"population"` or `"sample"`. See *Details*.
+#' @param min_strain_weight Smallest allowed strain proportion; `0` for no
+#'   limit.
 #' @param path Directory for MCMC output files.
 #' @param output Base filename for the MCMC trace.
 #'
@@ -211,6 +223,8 @@ run_mccoil_proportional <- function(dataA1,
                                     burnin = 1000,
                                     M0 = 1,
                                     err = 1e-4,
+                                    relatedness = "none",
+                                    min_strain_weight = 0,
                                     path = getwd(),
                                     output = "output.txt") {
   n <- nrow(dataA1)
@@ -218,6 +232,7 @@ run_mccoil_proportional <- function(dataA1,
   if (n <= 10 || k <= 10) {
     stop("Sample size is too small (n=", n, ", k=", k, ").", call. = FALSE)
   }
+  mode <- match(relatedness, c("none", "population", "sample")) - 1L
   # detection limit: smallest observed minor-allele fraction and read count
   minor <- pmin(dataA1, dataA2)
   seen <- dataA1 >= 0 & minor > 0
@@ -238,8 +253,17 @@ run_mccoil_proportional <- function(dataA1,
     as.double(tau),
     as.double(minreads),
     as.integer(rep(M0, length.out = n)),
+    as.integer(mode),
+    as.double(0.2), # starting r
+    as.double(0.75), # upper bound on r
+    as.double(min_strain_weight),
     as.character(trace_path),
     PACKAGE = "PGEcore"
+  )
+  r_names <- switch(relatedness,
+    none = character(0),
+    population = "r",
+    sample = c(paste0("r[", rownames(dataA1), "]"), "r_a", "r_b")
   )
 
   trace <- utils::read.table(trace_path, header = FALSE, nrows = totalrun)
@@ -247,8 +271,8 @@ run_mccoil_proportional <- function(dataA1,
   qs <- apply(post, 2, stats::quantile, probs = c(0.025, 0.975))
   output_sum <- data.frame(
     file = output,
-    CorP = c(rep("C", n), rep("P", k), "rho", "pout"),
-    name = c(rownames(dataA1), colnames(dataA1), "rho", "pout"),
+    CorP = c(rep("C", n), rep("P", k), "rho", "pout", rep("r", length(r_names))),
+    name = c(rownames(dataA1), colnames(dataA1), "rho", "pout", r_names),
     mean = colMeans(post),
     median = apply(post, 2, stats::median),
     sd = round(apply(post, 2, stats::sd), 5),

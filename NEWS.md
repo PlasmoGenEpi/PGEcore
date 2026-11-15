@@ -1,3 +1,16 @@
+# PGEcore (development version)
+
+* `THEREALMcCOIL_wrapper(model = "proportional")` gains `relatedness`
+  (`"none"`, `"population"` or `"sample"`). With `"none"` (the default, and the
+  previous behaviour) strains are independent draws, so related strains, as
+  after cotransmission, are under-counted and COI plateaus around 3-5. The
+  other settings let a sample's strains share alleles and estimate how related
+  they are, once for the population or once per sample; it is reported in the
+  convergence output. `min_strain_weight` sets the smallest strain proportion
+  the model may fit. Both apply only to the proportional model.
+* The proportional sampler runs about 1.5x faster for the same seed and
+  results.
+
 # PGEcore 0.2.0
 
 * `THEREALMcCOIL_wrapper(model = "proportional")` gives each sample one set of

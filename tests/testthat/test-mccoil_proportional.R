@@ -27,7 +27,7 @@ make_prop_snp_calls <- function(seed = 5) {
   list(calls = df[df$reads > 0, ], coi = stats::setNames(coi, paste0("s", seq_along(coi))))
 }
 
-run_prop_wrapper <- function(sim, seed = 321) {
+run_prop_wrapper <- function(sim, seed = 321, ...) {
   f <- tempfile(fileext = ".tsv")
   readr::write_tsv(sim$calls, f)
   d <- tempfile()
@@ -37,7 +37,8 @@ run_prop_wrapper <- function(sim, seed = 321) {
     model = "proportional", totalrun = 1500, burnin = 500,
     n_chains = 2, M0 = "1,15", seed = seed,
     convergence_output = file.path(d, "conv.tsv"),
-    convergence_summary_output = file.path(d, "convsum.tsv")
+    convergence_summary_output = file.path(d, "convsum.tsv"),
+    ...
   )
 }
 
@@ -127,4 +128,39 @@ test_that("M0 takes one value for all chains or one per chain", {
   expect_error(starts("0", 3, 25), "whole numbers from 1 to maxCOI")
   expect_error(starts("1.5", 3, 25), "whole numbers from 1 to maxCOI")
   expect_error(starts("a,b,c", 3, 25), "whole numbers from 1 to maxCOI")
+})
+
+test_that("relatedness and min_strain_weight are validated", {
+  df <- tibble::tibble(specimen_name = "S1", snp_name = "L1", seq_base = "A", reads = 5L)
+  chains <- function(...) PGEcore:::run_mccoil_chains(df, work_dir = tempdir(), ...)
+  expect_error(chains(model = "proportional", relatedness = "host"), "none\\|population\\|sample")
+  expect_error(chains(model = "categorical", relatedness = "sample"), "only to the proportional model")
+  expect_error(chains(model = "proportional", min_strain_weight = 0.5), "from 0 up to 0.5")
+  expect_error(chains(model = "proportional", min_strain_weight = -0.1), "from 0 up to 0.5")
+  expect_error(chains(model = "categorical", min_strain_weight = 0.02), "only to the proportional model")
+})
+
+test_that("relatedness is estimated and reported", {
+  skip_on_cran()
+  sim <- make_prop_snp_calls()
+  pop <- run_prop_wrapper(sim, relatedness = "population")
+  est <- stats::setNames(pop$coi$coi, pop$coi$specimen_name)[names(sim$coi)]
+  expect_true(all(est[sim$coi == 1] == 1))
+  expect_true(all(est[sim$coi == 2] == 2))
+  expect_true("r" %in% pop$convergence$variable)
+  r <- pop$convergence$median[pop$convergence$variable == "r"]
+  expect_true(r > 0 && r <= 0.75)
+
+  per <- run_prop_wrapper(sim, relatedness = "sample")
+  v <- per$convergence$variable
+  expect_setequal(v[startsWith(v, "r[")], paste0("r[", names(sim$coi), "]"))
+  expect_true(all(c("r_a", "r_b") %in% v))
+})
+
+test_that("min_strain_weight caps how many strains fit", {
+  skip_on_cran()
+  # strains of at least 0.3 leave room for at most 3
+  res <- run_prop_wrapper(make_prop_snp_calls(), min_strain_weight = 0.3)
+  expect_true(all(res$coi$coi <= 3))
+  expect_true(all(res$coi$coi[res$coi$specimen_name %in% paste0("s", 1:8)] == 1))
 })

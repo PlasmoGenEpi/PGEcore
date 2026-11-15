@@ -18,6 +18,8 @@ THEREALMcCOIL_wrapper(
   e1 = 0.05,
   e2 = 0.05,
   err_method = 1L,
+  relatedness = "none",
+  min_strain_weight = 0,
   seed = 321L,
   n_chains = 3L,
   threads = 1L,
@@ -56,6 +58,17 @@ Spread starts let R-hat reveal a chain that has not converged.}
 
 \item{err_method}{\code{1}: treat \code{e1}/\code{e2} as constants; \code{3}: estimate them with
 COI and allele frequencies (categorical model).}
+
+\item{relatedness}{How related a sample's strains may be (proportional
+model). \code{"none"} (default) treats strains as unrelated, which under-counts
+COI when strains share much of their genome, as after cotransmission.
+\code{"population"} estimates one relatedness for all samples; \code{"sample"}
+estimates one per sample. Relatedness is reported in the convergence
+output as \code{r} (or \verb{r[<specimen>]}, with its Beta prior's \code{r_a} and \code{r_b}).}
+
+\item{min_strain_weight}{Smallest strain proportion the proportional model
+may fit; \code{0} (default) for no limit. A small floor such as \code{0.02} stops
+the model adding strains too small to be supported by the read counts.}
 
 \item{seed}{Random seed for the first chain; chain \code{i} uses \code{seed + i - 1}.}
 
@@ -104,7 +117,8 @@ with a warning.
 Both are posterior medians over the post-burn-in draws of all chains.
 \itemize{
 \item \strong{\code{convergence_output}}: MCMC diagnostics (\code{variable}, \code{mean}, \code{median},
-\code{sd}, \code{q5}, \code{q95}, \code{rhat}, \code{ess_bulk}, \code{ess_tail}).
+\code{sd}, \code{q5}, \code{q95}, \code{rhat}, \code{ess_bulk}, \code{ess_tail}), including the error,
+noise and relatedness parameters the model estimates.
 }
 }
 

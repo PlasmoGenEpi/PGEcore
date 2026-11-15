@@ -253,6 +253,8 @@ run_mccoil_chain <- function(mccoil_input,
                              e1,
                              e2,
                              err_method,
+                             relatedness = "none",
+                             min_strain_weight = 0,
                              seed,
                              work_dir,
                              output) {
@@ -282,6 +284,8 @@ run_mccoil_chain <- function(mccoil_input,
       totalrun = totalrun,
       burnin = burnin,
       M0 = M0,
+      relatedness = relatedness,
+      min_strain_weight = min_strain_weight,
       path = work_dir,
       output = output
     )
@@ -319,6 +323,8 @@ run_mccoil_chains <- function(df,
                               e1 = 0.05,
                               e2 = 0.05,
                               err_method = 1,
+                              relatedness = "none",
+                              min_strain_weight = 0,
                               seed = 321,
                               n_chains = 3,
                               threads = 1,
@@ -334,6 +340,20 @@ run_mccoil_chains <- function(df,
   }
   if (model == "proportional" && err_method != 1) {
     stop("--err_method must be 1 for the proportional model", call. = FALSE)
+  }
+  if (!relatedness %in% c("none", "population", "sample")) {
+    stop("--relatedness must be one of none|population|sample", call. = FALSE)
+  }
+  # het/hom calls alone cannot separate more strains from more related ones
+  if (model == "categorical" && relatedness != "none") {
+    stop("--relatedness applies only to the proportional model", call. = FALSE)
+  }
+  if (!is.numeric(min_strain_weight) || length(min_strain_weight) != 1 ||
+      is.na(min_strain_weight) || min_strain_weight < 0 || min_strain_weight >= 0.5) {
+    stop("--min_strain_weight must be a number from 0 up to 0.5", call. = FALSE)
+  }
+  if (model == "categorical" && min_strain_weight != 0) {
+    stop("--min_strain_weight applies only to the proportional model", call. = FALSE)
   }
   n_chains <- as.integer(n_chains)
   if (is.na(n_chains) || n_chains < 1L) {
@@ -370,6 +390,8 @@ run_mccoil_chains <- function(df,
       e1 = e1,
       e2 = e2,
       err_method = err_method,
+      relatedness = relatedness,
+      min_strain_weight = min_strain_weight,
       seed = seeds[i],
       work_dir = work_dir,
       output = output_names[i]
@@ -544,7 +566,8 @@ mccoil_blank <- function(x) {
 #'
 #' Both are posterior medians over the post-burn-in draws of all chains.
 #' - **`convergence_output`**: MCMC diagnostics (`variable`, `mean`, `median`,
-#'   `sd`, `q5`, `q95`, `rhat`, `ess_bulk`, `ess_tail`).
+#'   `sd`, `q5`, `q95`, `rhat`, `ess_bulk`, `ess_tail`), including the error,
+#'   noise and relatedness parameters the model estimates.
 #'
 #' ## Running
 #'
@@ -581,6 +604,15 @@ mccoil_blank <- function(x) {
 #' @param e2 Probability of calling heterozygous loci homozygous (categorical).
 #' @param err_method `1`: treat `e1`/`e2` as constants; `3`: estimate them with
 #'   COI and allele frequencies (categorical model).
+#' @param relatedness How related a sample's strains may be (proportional
+#'   model). `"none"` (default) treats strains as unrelated, which under-counts
+#'   COI when strains share much of their genome, as after cotransmission.
+#'   `"population"` estimates one relatedness for all samples; `"sample"`
+#'   estimates one per sample. Relatedness is reported in the convergence
+#'   output as `r` (or `r[<specimen>]`, with its Beta prior's `r_a` and `r_b`).
+#' @param min_strain_weight Smallest strain proportion the proportional model
+#'   may fit; `0` (default) for no limit. A small floor such as `0.02` stops
+#'   the model adding strains too small to be supported by the read counts.
 #' @param seed Random seed for the first chain; chain `i` uses `seed + i - 1`.
 #' @param n_chains Number of independent MCMC chains. More than one chain is
 #'   required for the Gelman-Rubin R-hat diagnostic.
@@ -610,6 +642,8 @@ THEREALMcCOIL_wrapper <- function(snp_calls,
                                   e1 = 0.05,
                                   e2 = 0.05,
                                   err_method = 1L,
+                                  relatedness = "none",
+                                  min_strain_weight = 0,
                                   seed = 321L,
                                   n_chains = 3L,
                                   threads = 1L,
@@ -649,6 +683,8 @@ THEREALMcCOIL_wrapper <- function(snp_calls,
     e1 = e1,
     e2 = e2,
     err_method = err_method,
+    relatedness = relatedness,
+    min_strain_weight = min_strain_weight,
     seed = seed,
     n_chains = n_chains,
     threads = threads,

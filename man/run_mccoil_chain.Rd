@@ -16,6 +16,8 @@ run_mccoil_chain(
   e1,
   e2,
   err_method,
+  relatedness = "none",
+  min_strain_weight = 0,
   seed,
   work_dir,
   output
@@ -46,6 +48,17 @@ model.}
 
 \item{err_method}{\code{1}: treat \code{e1}/\code{e2} as constants; \code{3}: estimate them with
 COI and allele frequencies (categorical model).}
+
+\item{relatedness}{How related a sample's strains may be (proportional
+model). \code{"none"} (default) treats strains as unrelated, which under-counts
+COI when strains share much of their genome, as after cotransmission.
+\code{"population"} estimates one relatedness for all samples; \code{"sample"}
+estimates one per sample. Relatedness is reported in the convergence
+output as \code{r} (or \verb{r[<specimen>]}, with its Beta prior's \code{r_a} and \code{r_b}).}
+
+\item{min_strain_weight}{Smallest strain proportion the proportional model
+may fit; \code{0} (default) for no limit. A small floor such as \code{0.02} stops
+the model adding strains too small to be supported by the read counts.}
 
 \item{seed}{Random seed for this chain.}
 
