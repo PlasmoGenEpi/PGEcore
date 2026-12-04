@@ -1,4 +1,4 @@
-# PGEcore 0.1.0
+# PGEcore 0.2.0
 
 * `filter_allele_table()` and `filter_aa_calls()` drop rows below a minimum
   read count and/or within-sample allele frequency (WSAF). Allele tables group
@@ -16,7 +16,7 @@
 * `THEREALMcCOIL_wrapper(model = "proportional")` gives each sample one set of
   strain proportions shared by all its loci, estimates read noise, and treats
   minor alleles below the detection limit as censored. The `epsilon`
-  argument and the precomputed fitted Beta grid it used are removed as they are no longer 
+  argument and the precomputed fitted Beta grid it used are removed as they are no longer
   used by the new function as these are learned acorss all loci jointly. COI and
   allele-frequency outputs are medians pooled over all chains, and `threads`
   sets how many chains run at once. `M0` takes one starting COI per chain
@@ -36,3 +36,19 @@
   in `extra_loci_columns`.
 * `multilocus_prevfreq_naive()` identifies loci by `gene_id` and `aa_position`
   and no longer requires a `gene` column on AA calls.
+* `snpslice_wrapper()` reports `coi_mean` and `freq_mean`, defaults to the
+  multinomial model, always deduplicates identical haplotype calls, and treats
+  loci groups as optional.
+* `dcifer_ibd_wrapper()` `sample_total` counts samples rather than alleles.
+* Documentation site uses the PGEcore logo in the navbar and on the homepage.
+
+# PGEcore 0.1.0
+
+* R package for malaria genomics analysis (`R/`, `exec/`, `tests/`,
+  `inst/extdata/`, `vignettes/`).
+* Dual interface: R API and command-line tools with matching flags and shared
+  TSV formats.
+* Vignettes: `getting-started` and `input-formats`.
+* Specialised analysis packages remain **Suggests** — installing PGEcore does
+  not pull them in.
+* `THEREALMcCOIL` C is compiled at install time from `src/`.
