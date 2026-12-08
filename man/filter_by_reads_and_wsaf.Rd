@@ -23,7 +23,6 @@ locus.}
 }
 \description{
 WSAF is \code{reads / sum(reads)} within \code{group_cols}. Thresholds are applied to
-that original WSAF (not renormalized after dropping rows). Temporary
-\code{total_reads} and \code{wsaf} columns are removed.
+that original WSAF (not renormalized after dropping rows).
 }
 \keyword{internal}

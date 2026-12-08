@@ -16,7 +16,7 @@ null_if_na_threshold <- function(value) {
 #' @param min_wsaf Minimum WSAF, or `NULL` / `NA` for no filter.
 #' @return A list with `min_reads` and `min_wsaf` (`NULL` when unset).
 #' @keywords internal
-normalize_read_wsaf_thresholds <- function(min_reads, min_wsaf) {
+standardize_read_wsaf_thresholds <- function(min_reads, min_wsaf) {
   min_reads <- null_if_na_threshold(min_reads)
   min_wsaf <- null_if_na_threshold(min_wsaf)
   if (!is.null(min_reads) && (!is.numeric(min_reads) || min_reads < 0)) {
@@ -31,8 +31,7 @@ normalize_read_wsaf_thresholds <- function(min_reads, min_wsaf) {
 #' Drop rows below read-count and/or WSAF floors
 #'
 #' WSAF is `reads / sum(reads)` within `group_cols`. Thresholds are applied to
-#' that original WSAF (not renormalized after dropping rows). Temporary
-#' `total_reads` and `wsaf` columns are removed.
+#' that original WSAF (not renormalized after dropping rows).
 #'
 #' @param df A tibble with a numeric `reads` column.
 #' @param group_cols Character vector of columns that define a within-sample

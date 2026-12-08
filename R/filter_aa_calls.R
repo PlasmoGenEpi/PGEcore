@@ -30,22 +30,22 @@ validate_aa_calls_for_filter <- function(aa_calls, data_name) {
 #' Filter amino-acid calls by read count and/or within-sample allele frequency
 #'
 #' Drops amino-acid calls below a minimum read count (`min_reads`) and/or a
-#' minimum within-sample allele frequency (`min_wsaf`). WSAF is the call's
-#' `reads` divided by the total `reads` for that `specimen_name`, `gene_id`,
-#' and `aa_position`. When both thresholds are set, a call must pass both.
-#' When neither is set, the table is returned unchanged. Extra columns are
-#' kept.
+#' minimum within-sample allele frequency (`min_wsaf`).
 #'
 #' ## Inputs
 #'
 #' - **`aa_calls`**: AA calls (`specimen_name`, `gene_id`, `aa_position`, `aa`,
 #'   `reads`), as a file path or data frame. See
 #'   `vignette("input-formats", package = "PGEcore")`.
+#' - **`min_reads`**, **`min_wsaf`**: Optional thresholds. WSAF is the call's
+#'   `reads` divided by the total `reads` for that `specimen_name`, `gene_id`,
+#'   and `aa_position`. When both are set, a call must pass both. When neither
+#'   is set, the table is returned unchanged. Extra columns are kept.
 #'
 #' ## Outputs
 #'
 #' - **`output`** (optional): Filtered AA calls TSV (same columns as the
-#'   input).
+#'   input). The same tibble is returned.
 #'
 #' ## Running
 #'
@@ -91,7 +91,7 @@ filter_aa_calls <- function(aa_calls,
                             min_wsaf = NULL,
                             overwrite = FALSE) {
   options(dplyr.summarise.inform = FALSE)
-  thresholds <- normalize_read_wsaf_thresholds(min_reads, min_wsaf)
+  thresholds <- standardize_read_wsaf_thresholds(min_reads, min_wsaf)
   aa_calls <- as_input_tibble(
     aa_calls,
     function(path) readr::read_tsv(path, show_col_types = FALSE),

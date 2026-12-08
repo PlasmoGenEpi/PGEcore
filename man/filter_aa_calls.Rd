@@ -32,11 +32,7 @@ A tibble of amino-acid calls that passed the supplied thresholds.
 }
 \description{
 Drops amino-acid calls below a minimum read count (\code{min_reads}) and/or a
-minimum within-sample allele frequency (\code{min_wsaf}). WSAF is the call's
-\code{reads} divided by the total \code{reads} for that \code{specimen_name}, \code{gene_id},
-and \code{aa_position}. When both thresholds are set, a call must pass both.
-When neither is set, the table is returned unchanged. Extra columns are
-kept.
+minimum within-sample allele frequency (\code{min_wsaf}).
 }
 \details{
 \subsection{Inputs}{
@@ -44,13 +40,17 @@ kept.
 \item \strong{\code{aa_calls}}: AA calls (\code{specimen_name}, \code{gene_id}, \code{aa_position}, \code{aa},
 \code{reads}), as a file path or data frame. See
 \code{vignette("input-formats", package = "PGEcore")}.
+\item \strong{\code{min_reads}}, \strong{\code{min_wsaf}}: Optional thresholds. WSAF is the call's
+\code{reads} divided by the total \code{reads} for that \code{specimen_name}, \code{gene_id},
+and \code{aa_position}. When both are set, a call must pass both. When neither
+is set, the table is returned unchanged. Extra columns are kept.
 }
 }
 
 \subsection{Outputs}{
 \itemize{
 \item \strong{\code{output}} (optional): Filtered AA calls TSV (same columns as the
-input).
+input). The same tibble is returned.
 }
 }
 

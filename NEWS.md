@@ -1,18 +1,7 @@
 # PGEcore 0.2.0
 
 * `filter_allele_table()` and `filter_aa_calls()` drop rows below a minimum
-  read count and/or within-sample allele frequency (WSAF). Allele tables group
-  WSAF by `specimen_name` and `target_name`; AA calls group by `specimen_name`,
-  `gene_id`, and `aa_position`. Thresholds are applied independently to the
-  original WSAF (not renormalized after dropping rows). Extra columns are kept.
-* R package for malaria genomics analysis (`R/`, `exec/`, `tests/`,
-  `inst/extdata/`, `vignettes/`).
-* Dual interface: R API and command-line tools with matching flags and shared
-  TSV formats.
-* Vignettes: `getting-started` and `input-formats`.
-* Specialised analysis packages remain **Suggests** — installing PGEcore does
-  not pull them in.
-* `THEREALMcCOIL` C is compiled at install time from `src/`.
+  read count and/or within-sample allele frequency (WSAF).
 * `THEREALMcCOIL_wrapper(model = "proportional")` gives each sample one set of
   strain proportions shared by all its loci, estimates read noise, and treats
   minor alleles below the detection limit as censored. The `epsilon`

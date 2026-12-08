@@ -32,10 +32,7 @@ A tibble of alleles that passed the supplied thresholds.
 }
 \description{
 Drops alleles below a minimum read count (\code{min_reads}) and/or a minimum
-within-sample allele frequency (\code{min_wsaf}). WSAF is the allele's \code{reads}
-divided by the total \code{reads} for that \code{specimen_name} and \code{target_name}.
-When both thresholds are set, an allele must pass both. When neither is set,
-the table is returned unchanged. Extra columns are kept.
+within-sample allele frequency (\code{min_wsaf}).
 }
 \details{
 \subsection{Inputs}{
@@ -43,13 +40,17 @@ the table is returned unchanged. Extra columns are kept.
 \item \strong{\code{allele_table}}: Allele table (\code{specimen_name}, \code{target_name}, \code{seq},
 \code{reads}), as a file path or data frame. See
 \code{vignette("input-formats", package = "PGEcore")}.
+\item \strong{\code{min_reads}}, \strong{\code{min_wsaf}}: Optional thresholds. WSAF is the allele's
+\code{reads} divided by the total \code{reads} for that \code{specimen_name} and
+\code{target_name}. When both are set, an allele must pass both. When neither
+is set, the table is returned unchanged. Extra columns are kept.
 }
 }
 
 \subsection{Outputs}{
 \itemize{
 \item \strong{\code{output}} (optional): Filtered allele table TSV (same columns as the
-input).
+input). The same tibble is returned.
 }
 }
 

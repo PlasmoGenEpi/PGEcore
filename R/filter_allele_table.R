@@ -28,21 +28,22 @@ validate_allele_table_for_filter <- function(allele_table, data_name) {
 #' Filter an allele table by read count and/or within-sample allele frequency
 #'
 #' Drops alleles below a minimum read count (`min_reads`) and/or a minimum
-#' within-sample allele frequency (`min_wsaf`). WSAF is the allele's `reads`
-#' divided by the total `reads` for that `specimen_name` and `target_name`.
-#' When both thresholds are set, an allele must pass both. When neither is set,
-#' the table is returned unchanged. Extra columns are kept.
+#' within-sample allele frequency (`min_wsaf`).
 #'
 #' ## Inputs
 #'
 #' - **`allele_table`**: Allele table (`specimen_name`, `target_name`, `seq`,
 #'   `reads`), as a file path or data frame. See
 #'   `vignette("input-formats", package = "PGEcore")`.
+#' - **`min_reads`**, **`min_wsaf`**: Optional thresholds. WSAF is the allele's
+#'   `reads` divided by the total `reads` for that `specimen_name` and
+#'   `target_name`. When both are set, an allele must pass both. When neither
+#'   is set, the table is returned unchanged. Extra columns are kept.
 #'
 #' ## Outputs
 #'
 #' - **`output`** (optional): Filtered allele table TSV (same columns as the
-#'   input).
+#'   input). The same tibble is returned.
 #'
 #' ## Running
 #'
@@ -88,7 +89,7 @@ filter_allele_table <- function(allele_table,
                                 min_wsaf = NULL,
                                 overwrite = FALSE) {
   options(dplyr.summarise.inform = FALSE)
-  thresholds <- normalize_read_wsaf_thresholds(min_reads, min_wsaf)
+  thresholds <- standardize_read_wsaf_thresholds(min_reads, min_wsaf)
   allele_table <- as_input_tibble(
     allele_table,
     read_mhap_allele_table,
