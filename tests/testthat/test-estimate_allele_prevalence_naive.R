@@ -20,7 +20,7 @@ test_that("genotype prevalence counts each specimen once as its allele set", {
   expect_equal(allele_prev$prev[allele_prev$variant == "A"], 2 / 3)
   expect_equal(allele_prev$prev[allele_prev$variant == "B"], 2 / 3)
 
-  geno <- calculate_genotype_prevalence(allele_table)
+  geno <- calculate_prevalence(collapse_to_observed_genotype(allele_table))
   expect_equal(sort(geno$variant), c("A", "A/B", "B"))
   expect_equal(geno$prev[geno$variant == "A"], 1 / 3)
   expect_equal(geno$prev[geno$variant == "A/B"], 1 / 3)

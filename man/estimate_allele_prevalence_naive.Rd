@@ -16,9 +16,7 @@ estimate_allele_prevalence_naive(
 
 \item{allele_table}{Optional path to an allele table TSV. See \emph{Inputs}.}
 
-\item{method}{\code{"allele"} (default): each mixed infection counts toward every
-allele it carries (allele prevalence). \code{"genotype"}: each specimen counts
-once as its observed allele combination (observed genotype prevalence).}
+\item{method}{How mixed infections are handled. See \emph{Inputs}.}
 
 \item{output}{Optional output TSV path. Default for the CLI is
 \code{prevalence.tsv}.}
@@ -29,27 +27,7 @@ A tibble of prevalences. For amino acid input: \code{variant},
 \code{target_name}, \code{seq}, \code{prev}, \code{sample_count}, \code{sample_total}.
 }
 \description{
-Exactly one of \code{aa_calls} or \code{allele_table} must be provided. The two
-methods count mixed infections differently.
-
-\strong{\code{allele}} (default) is \emph{allele prevalence}: the fraction of specimens in
-which each allele is detected. A mixed infection counts toward \strong{every}
-allele it carries, so prevalences at a locus can sum to more than 1
-(Hastings and Smith 2008; \emph{Malaria Journal} 7:130).
-
-\strong{\code{genotype}} is \emph{observed genotype prevalence}: each specimen counts
-\strong{once}, as the full set of alleles detected at that locus. Mixed
-infections are written with \code{/} (\code{A/B}, \code{K/T}, \code{CVMNK/CVIET}). Prevalences
-at a locus sum to 1.
-
-Example — three specimens at one locus (monoclonal A, mixed A and B,
-monoclonal B):
-
-\tabular{lllll}{
-\code{method} \tab A \tab A/B \tab B \tab sum \cr
-\code{allele} \tab 2/3 \tab — \tab 2/3 \tab 4/3 \cr
-\code{genotype} \tab 1/3 \tab 1/3 \tab 1/3 \tab 1 \cr
-}
+Exactly one of \code{aa_calls} or \code{allele_table} must be provided.
 }
 \details{
 \subsection{Inputs}{
@@ -58,14 +36,32 @@ monoclonal B):
 \code{aa_position}, \code{aa}). See \code{vignette("input-formats", package = "PGEcore")}.
 \item \strong{\code{allele_table}} (optional): Allele table (\code{specimen_name},
 \code{target_name}, \code{seq}). See the same vignette.
+\item \strong{\code{method}}: How mixed infections are handled. \strong{\code{allele}} (default) is
+allele prevalence: the fraction of specimens in which each allele is
+detected. A mixed infection counts toward every allele it carries, so
+prevalences at a locus can sum to more than 1. \strong{\code{genotype}} is observed
+genotype prevalence: each specimen counts once, as the full set of alleles
+detected at that locus. Mixed infections are written with \code{/} (\code{A/B},
+\code{K/T}, \code{CVMNK/CVIET}). Prevalences at a locus sum to 1.
 }
+}
+
+\subsection{Details}{
+
+Example — three specimens at one locus (monoclonal A, mixed A and B,
+monoclonal B):\tabular{lllll}{
+   \code{method} \tab A \tab A/B \tab B \tab sum \cr
+   \code{allele} \tab 2/3 \tab — \tab 2/3 \tab 4/3 \cr
+   \code{genotype} \tab 1/3 \tab 1/3 \tab 1/3 \tab 1 \cr
+}
+
 }
 
 \subsection{Outputs}{
 \itemize{
 \item \strong{\code{output}} (optional): Prevalence TSV. For AA input: \code{variant}, \code{prev},
 \code{sample_count}, \code{sample_total} (\code{variant} is STAVE
-\code{gene_id:aa_position:aa}; mixed genotypes use \code{aa} like \code{C/R}). For
+\code{gene_id:aa_position:aa}; mixed genotypes join amino acids with \code{/}). For
 microhaplotype input: \code{target_name}, \code{seq}, \code{prev}, \code{sample_count},
 \code{sample_total} (mixed genotypes join sequences with \code{/}). If \code{NULL},
 results are returned without writing a file.
@@ -103,11 +99,6 @@ aa_path <- system.file(
 estimate_allele_prevalence_naive(aa_calls = aa_path)
 estimate_allele_prevalence_naive(aa_calls = aa_path, method = "genotype")
 
-}
-\references{
-Hastings IM, Smith TA (2008). MalHaploFreq: A computer programme for
-estimating malaria haplotype frequencies from blood samples.
-\emph{Malaria Journal} 7: 130.
 }
 \seealso{
 \code{vignette("input-formats", package = "PGEcore")}

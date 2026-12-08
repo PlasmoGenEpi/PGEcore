@@ -84,20 +84,6 @@ collapse_to_observed_genotype <- function(allele_table) {
     )
 }
 
-#' Calculate observed-genotype prevalence
-#'
-#' Each specimen contributes to exactly one genotype: the set of alleles
-#' detected at that locus. Prevalences at a locus sum to 1.
-#'
-#' @param allele_table Allele table with `specimen_name`, `target_name`, and
-#'   `variant`.
-#' @return A tibble with `target_name`, `variant`, `prev`, `sample_count`, and
-#'   `sample_total`.
-#' @keywords internal
-calculate_genotype_prevalence <- function(allele_table) {
-  calculate_prevalence(collapse_to_observed_genotype(allele_table))
-}
-
 #' Format naive allele-prevalence output for AA or MH input
 #'
 #' @param prevalence Prevalence table with `target_name` and `variant`.
@@ -123,18 +109,23 @@ format_naive_prev_output <- function(prevalence, from_aa) {
 
 #' Estimate allele or observed-genotype prevalence from AA or microhaplotype calls
 #'
-#' Exactly one of `aa_calls` or `allele_table` must be provided. The two
-#' methods count mixed infections differently.
+#' Exactly one of `aa_calls` or `allele_table` must be provided.
 #'
-#' **`allele`** (default) is *allele prevalence*: the fraction of specimens in
-#' which each allele is detected. A mixed infection counts toward **every**
-#' allele it carries, so prevalences at a locus can sum to more than 1
-#' (Hastings and Smith 2008; *Malaria Journal* 7:130).
+#' ## Inputs
 #'
-#' **`genotype`** is *observed genotype prevalence*: each specimen counts
-#' **once**, as the full set of alleles detected at that locus. Mixed
-#' infections are written with `/` (`A/B`, `K/T`, `CVMNK/CVIET`). Prevalences
-#' at a locus sum to 1.
+#' - **`aa_calls`** (optional): AA calls (`specimen_name`, `gene_id`,
+#'   `aa_position`, `aa`). See `vignette("input-formats", package = "PGEcore")`.
+#' - **`allele_table`** (optional): Allele table (`specimen_name`,
+#'   `target_name`, `seq`). See the same vignette.
+#' - **`method`**: How mixed infections are handled. **`allele`** (default) is
+#'   allele prevalence: the fraction of specimens in which each allele is
+#'   detected. A mixed infection counts toward every allele it carries, so
+#'   prevalences at a locus can sum to more than 1. **`genotype`** is observed
+#'   genotype prevalence: each specimen counts once, as the full set of alleles
+#'   detected at that locus. Mixed infections are written with `/` (`A/B`,
+#'   `K/T`, `CVMNK/CVIET`). Prevalences at a locus sum to 1.
+#'
+#' ## Details
 #'
 #' Example — three specimens at one locus (monoclonal A, mixed A and B,
 #' monoclonal B):
@@ -144,18 +135,11 @@ format_naive_prev_output <- function(prevalence, from_aa) {
 #' | `allele` | 2/3 | — | 2/3 | 4/3 |
 #' | `genotype` | 1/3 | 1/3 | 1/3 | 1 |
 #'
-#' ## Inputs
-#'
-#' - **`aa_calls`** (optional): AA calls (`specimen_name`, `gene_id`,
-#'   `aa_position`, `aa`). See `vignette("input-formats", package = "PGEcore")`.
-#' - **`allele_table`** (optional): Allele table (`specimen_name`,
-#'   `target_name`, `seq`). See the same vignette.
-#'
 #' ## Outputs
 #'
 #' - **`output`** (optional): Prevalence TSV. For AA input: `variant`, `prev`,
 #'   `sample_count`, `sample_total` (`variant` is STAVE
-#'   `gene_id:aa_position:aa`; mixed genotypes use `aa` like `C/R`). For
+#'   `gene_id:aa_position:aa`; mixed genotypes join amino acids with `/`). For
 #'   microhaplotype input: `target_name`, `seq`, `prev`, `sample_count`,
 #'   `sample_total` (mixed genotypes join sequences with `/`). If `NULL`,
 #'   results are returned without writing a file.
@@ -186,9 +170,7 @@ format_naive_prev_output <- function(prevalence, from_aa) {
 #'
 #' @param aa_calls Optional path to an AA calls TSV. See *Inputs*.
 #' @param allele_table Optional path to an allele table TSV. See *Inputs*.
-#' @param method `"allele"` (default): each mixed infection counts toward every
-#'   allele it carries (allele prevalence). `"genotype"`: each specimen counts
-#'   once as its observed allele combination (observed genotype prevalence).
+#' @param method How mixed infections are handled. See *Inputs*.
 #' @param output Optional output TSV path. Default for the CLI is
 #'   `prevalence.tsv`.
 #'
@@ -197,11 +179,6 @@ format_naive_prev_output <- function(prevalence, from_aa) {
 #'   `target_name`, `seq`, `prev`, `sample_count`, `sample_total`.
 #'
 #' @seealso `vignette("input-formats", package = "PGEcore")`
-#'
-#' @references
-#' Hastings IM, Smith TA (2008). MalHaploFreq: A computer programme for
-#' estimating malaria haplotype frequencies from blood samples.
-#' *Malaria Journal* 7: 130.
 #'
 #' @examples
 #' aa_path <- system.file(
@@ -245,7 +222,7 @@ estimate_allele_prevalence_naive <- function(aa_calls = NULL,
   prevalence <- switch(
     method,
     allele = calculate_prevalence(allele_table),
-    genotype = calculate_genotype_prevalence(allele_table)
+    genotype = calculate_prevalence(collapse_to_observed_genotype(allele_table))
   )
   prev_output <- format_naive_prev_output(prevalence, from_aa = from_aa)
 
