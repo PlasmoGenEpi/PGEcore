@@ -1,5 +1,17 @@
 # PGEcore 0.2.0
 
+* `estimate_allele_prevalence_naive()` can report observed genotype prevalence
+  (`method = "genotype"`): each specimen counts once as the alleles detected
+  at that locus (mixed calls joined with `/`). The default `method = "allele"`
+  is unchanged (a mixed infection counts toward every allele it carries).
+* R package for malaria genomics analysis (`R/`, `exec/`, `tests/`,
+  `inst/extdata/`, `vignettes/`).
+* Dual interface: R API and command-line tools with matching flags and shared
+  TSV formats.
+* Vignettes: `getting-started` and `input-formats`.
+* Specialised analysis packages remain **Suggests** — installing PGEcore does
+  not pull them in.
+* `THEREALMcCOIL` C is compiled at install time from `src/`.
 * `THEREALMcCOIL_wrapper(model = "proportional")` gives each sample one set of
   strain proportions shared by all its loci, estimates read noise, and treats
   minor alleles below the detection limit as censored. The `epsilon`
