@@ -1,5 +1,7 @@
 # PGEcore 0.2.0
 
+* `filter_allele_table()` and `filter_aa_calls()` drop rows below a minimum
+  read count and/or within-sample allele frequency (WSAF).
 * `THEREALMcCOIL_wrapper(model = "proportional")` gives each sample one set of
   strain proportions shared by all its loci, estimates read noise, and treats
   minor alleles below the detection limit as censored. The `epsilon`
